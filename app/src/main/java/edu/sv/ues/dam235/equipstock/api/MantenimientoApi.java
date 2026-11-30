@@ -4,6 +4,7 @@ import edu.sv.ues.dam235.equipstock.models.MantenimientoDto;
 import java.util.List;
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
@@ -19,4 +20,8 @@ public interface MantenimientoApi {
 
     @PUT("api/mantenimientos/{id}")
     Call<MantenimientoDto> actualizar(@Path("id") long id, @Body MantenimientoDto dto);
+
+    @DELETE("api/mantenimientos/{id}")
+    Call<Void> eliminar(@Path("id") long id);
+
 }

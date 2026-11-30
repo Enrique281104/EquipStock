@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -71,15 +72,27 @@ public class MantenimientoDetalleFragment extends Fragment {
         TextView tvObsTitulo = view.findViewById(R.id.tvObservacionesTitulo);
         TextView tvObs = view.findViewById(R.id.tvObservaciones);
 
-        btnVolver.setOnClickListener(v -> getParentFragmentManager().popBackStack());
         btnEditar.setOnClickListener(v -> {
             if (actual == null) return;
-            getParentFragmentManager().beginTransaction()
-                    .replace(R.id.fragmentContainer,
-                            MantenimientoFormFragment.editar(actual.mantenimiento))
-                    .addToBackStack(null)
-                    .commit();
+
+            if (!session.esAdmin()) {
+                abrirEdicion();
+                return;
+            }
+
+            PopupMenu popup = new PopupMenu(requireContext(), v);
+            popup.getMenu().add(0, 1, 0, "Editar");
+            popup.getMenu().add(0, 2, 1, "Eliminar");
+
+            popup.setOnMenuItemClickListener(item -> {
+                if (item.getItemId() == 1) abrirEdicion();
+                else confirmarEliminar(repo);
+                return true;
+            });
+
+            popup.show();
         });
+
         btnActualizar.setOnClickListener(v -> elegirEstado(repo, localId));
 
         repo.observarDetalle(localId).observe(getViewLifecycleOwner(), d -> {
@@ -115,6 +128,38 @@ public class MantenimientoDetalleFragment extends Fragment {
             btnEditar.setVisibility(puede ? View.VISIBLE : View.INVISIBLE);
             btnActualizar.setVisibility(puede ? View.VISIBLE : View.GONE);
         });
+    }
+
+    private void abrirEdicion() {
+        if (actual == null) return;
+
+        getParentFragmentManager().beginTransaction()
+                .replace(R.id.fragmentContainer,
+                        MantenimientoFormFragment.editar(actual.mantenimiento))
+                .addToBackStack(null)
+                .commit();
+    }
+
+    private void confirmarEliminar(MantenimientoRepository repo) {
+        if (actual == null) return;
+
+        Context app = requireContext().getApplicationContext();
+
+        Resultado aviso = (ok, mensaje) -> {
+            if (!ok) Toast.makeText(app, mensaje, Toast.LENGTH_LONG).show();
+        };
+
+        long localId = actual.mantenimiento.localId;
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("¿Eliminar mantenimiento?")
+                .setMessage("Esta acción no se puede deshacer.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Eliminar", (d, w) -> {
+                    repo.eliminar(localId, aviso);
+                    getParentFragmentManager().popBackStack();
+                })
+                .show();
     }
 
     private String valor(String texto) {

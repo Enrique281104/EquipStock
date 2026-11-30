@@ -116,6 +116,23 @@ public class MantenimientoRepository implements Sincronizable {
         });
     }
 
+    public void eliminar(long localId, Resultado cb) {
+        dbExecutor.execute(() -> {
+            db.runInTransaction(() -> {
+                MantenimientoEntity m = dao.porLocalId(localId);
+                if (m == null) return;
+                if (m.serverId == null) {
+                    dao.borrar(localId);
+                } else {
+                    m.syncStatus = SyncStatus.PENDING_DELETE;
+                    m.version++;
+                    dao.actualizar(m);
+                }
+            });
+            sincronizar(cb);
+        });
+    }
+
     // ---------- Sincronización ----------
 
     public void sincronizar(Resultado callback) {
@@ -136,6 +153,7 @@ public class MantenimientoRepository implements Sincronizable {
             switch (m.syncStatus) {
                 case SyncStatus.PENDING_CREATE: error = enviarCreacion(m); break;
                 case SyncStatus.PENDING_UPDATE: error = enviarEdicion(m); break;
+                case SyncStatus.PENDING_DELETE: error = enviarBorrado(m); break;
                 default: error = null;
             }
             if (error != null && primerError == null) primerError = error;
@@ -179,6 +197,22 @@ public class MantenimientoRepository implements Sincronizable {
             if (a.version == m.version) a.syncStatus = SyncStatus.SYNCED;
         });
         return null;
+    }
+
+    private String enviarBorrado(MantenimientoEntity m) throws IOException {
+        Response<Void> r = api.eliminar(m.serverId).execute();
+
+        if (r.isSuccessful() || r.code() == 404) {
+            dao.borrar(m.localId);
+            return null;
+        }
+
+        if (r.code() == 403) {
+            enTransaccion(m.localId, a -> a.syncStatus = SyncStatus.SYNCED);
+            return "Solo un administrador puede eliminar mantenimientos.";
+        }
+
+        return mensajeHttp(r.code());
     }
 
     private String traerDelServidor() throws IOException {

@@ -22,7 +22,7 @@ public interface MantenimientoDao {
             + "LEFT JOIN equipos e ON e.localId = m.equipoLocalId "
             + "LEFT JOIN categorias c ON c.localId = e.categoriaLocalId "
             + "LEFT JOIN ubicaciones u ON u.localId = e.ubicacionLocalId "
-            + "WHERE (:tecnicoId = 0 OR m.tecnicoId = :tecnicoId) "
+            + "WHERE m.syncStatus <> 'PENDING_DELETE' AND (:tecnicoId = 0 OR m.tecnicoId = :tecnicoId) "
             + "AND (:equipoLocalId = 0 OR m.equipoLocalId = :equipoLocalId) "
             + "AND (:estado = '' "
             + "  OR (:estado = 'COMPLETADO' AND m.estado = 'COMPLETADO') "
@@ -55,10 +55,11 @@ public interface MantenimientoDao {
             + "  AS enProceso, "
             + "COALESCE(SUM(CASE WHEN estado = 'EN_PROCESO' AND fechaProgramada < :hoy "
             + "  THEN 1 ELSE 0 END), 0) AS vencidos "
-            + "FROM mantenimientos WHERE (:tecnicoId = 0 OR tecnicoId = :tecnicoId)")
+            + "FROM mantenimientos WHERE syncStatus <> 'PENDING_DELETE' AND (:tecnicoId = 0 OR tecnicoId = :tecnicoId)")
     LiveData<ResumenMantenimientos> resumen(long tecnicoId, String hoy);
 
     @Query("SELECT * FROM mantenimientos WHERE equipoLocalId = :equipoLocalId "
+            + "AND syncStatus <> 'PENDING_DELETE' "
             + "ORDER BY fechaProgramada DESC, localId DESC LIMIT :limite")
     LiveData<List<MantenimientoEntity>> ultimosDeEquipo(long equipoLocalId, int limite);
 
@@ -78,18 +79,23 @@ public interface MantenimientoDao {
     List<MantenimientoEntity> sincronizados();
 
     @Query("SELECT COUNT(*) FROM mantenimientos WHERE notificar = 1 "
-            + "AND tecnicoId = :tecnicoId AND estado = 'EN_PROCESO'")
+            + "AND tecnicoId = :tecnicoId AND estado = 'EN_PROCESO' "
+            + "AND syncStatus <> 'PENDING_DELETE'")
     int contarNuevosPara(long tecnicoId);
 
     @Query("UPDATE mantenimientos SET notificar = 0 WHERE notificar = 1")
     void limpiarNuevos();
 
     @Query("SELECT COUNT(*) FROM mantenimientos WHERE estado = 'EN_PROCESO' "
-            + "AND fechaProgramada < :hoy AND (:tecnicoId = 0 OR tecnicoId = :tecnicoId)")
+            + "AND fechaProgramada < :hoy "
+            + "AND syncStatus <> 'PENDING_DELETE' "
+            + "AND (:tecnicoId = 0 OR tecnicoId = :tecnicoId)")
     int contarVencidosAhora(long tecnicoId, String hoy);
 
     @Query("SELECT COUNT(*) FROM mantenimientos WHERE estado = 'EN_PROCESO' "
-            + "AND fechaProgramada = :hoy AND (:tecnicoId = 0 OR tecnicoId = :tecnicoId)")
+            + "AND fechaProgramada = :hoy "
+            + "AND syncStatus <> 'PENDING_DELETE' "
+            + "AND (:tecnicoId = 0 OR tecnicoId = :tecnicoId)")
     int contarDeHoyAhora(long tecnicoId, String hoy);
 
     @Insert

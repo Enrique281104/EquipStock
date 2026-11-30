@@ -248,7 +248,7 @@ public class EquipoRepository implements Sincronizable {
             enTransaccion(e.localId, a -> a.syncStatus = SyncStatus.SYNCED);
             recalcularConteos();
             return "No se puede eliminar \"" + e.nombre
-                    + "\": tiene mantenimientos registrados. Márcalo como Inactivo.";
+                    + "\": tiene mantenimientos registrados. Elimínalos primero.";
         }
         return mensajeHttp(r.code());
     }
