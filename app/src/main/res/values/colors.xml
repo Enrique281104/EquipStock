@@ -1,5 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="background">#00D09E</color>
+    <color name="surface">#F1FFF3</color>
+    <color name="field_background">#DFF7E2</color>
+    <color name="text_primary">#093030</color>
+    <color name="text_on_field">#093030</color>
+    <color name="text_hint">#990E3E3E</color>
+
+    <!-- Provisionales: confirmar con Figma -->
+    <color name="primary">#00D09E</color>
+    <color name="on_primary">#093030</color>
+    <color name="text_on_background">#093030</color>
+
+    <color name="nav_background">#DFF7E2</color>
+
+    <color name="card_background">#FFFFFF</color>
+    <color name="card_stroke">#CDEBD3</color>
+    <color name="search_background">#FFFFFF</color>
+    <color name="icon_tile">#DCEBFA</color>
+
+    <color name="estado_operativo_bg">#D6F5E3</color>
+    <color name="estado_operativo_text">#0E7A4F</color>
+    <color name="estado_mantenimiento_bg">#FFE8CC</color>
+    <color name="estado_mantenimiento_text">#B35C00</color>
+    <color name="estado_inactivo_bg">#FFD6D6</color>
+    <color name="estado_inactivo_text">#B3261E</color>
+
+    <color name="dash_completado">#00D09E</color>
+    <color name="dash_proceso">#FDEBC8</color>
+    <color name="dash_vencido">#F25C5C</color>
+
 </resources>
